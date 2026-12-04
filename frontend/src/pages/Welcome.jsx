@@ -1,10 +1,15 @@
-
 import { useNavigate } from "react-router-dom";
 
 export default function Welcome() {
   const navigate = useNavigate();
 
-  const user = JSON.parse(sessionStorage.getItem("currentUser") || "null");
+  let user = null;
+  try {
+    const rawUser = sessionStorage.getItem("currentUser");
+    user = rawUser ? JSON.parse(rawUser) : null;
+  } catch {
+    user = null;
+  }
 
   return (
     <main className="auth-page">
@@ -23,8 +28,13 @@ export default function Welcome() {
         <button
           className="primary-button"
           onClick={() => {
-            sessionStorage.removeItem("currentUser");
-            navigate("/login");
+            try {
+              sessionStorage.removeItem("currentUser");
+            } catch {
+              // Ignore storage removal errors when blocked
+            } finally {
+              navigate("/login");
+            }
           }}
         >
           Back to login

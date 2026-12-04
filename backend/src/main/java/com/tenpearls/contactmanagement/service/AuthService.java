@@ -1,16 +1,21 @@
-
 package com.tenpearls.contactmanagement.service;
 
 import com.tenpearls.contactmanagement.dto.LoginRequest;
 import com.tenpearls.contactmanagement.dto.RegisterRequest;
+import com.tenpearls.contactmanagement.exception.AuthenticationFailedException;
+import com.tenpearls.contactmanagement.exception.DuplicateAccountException;
 import com.tenpearls.contactmanagement.model.User;
 import com.tenpearls.contactmanagement.repository.UserRepository;
+import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
+
+    private static final String INVALID_CREDENTIALS_MESSAGE = "Invalid email/phone or password.";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -26,7 +31,8 @@ public class AuthService {
     @Transactional
     public User register(RegisterRequest request) {
 
-        String email = normalize(request.getEmail());
+        String rawEmail = normalize(request.getEmail());
+        String email = rawEmail == null ? null : rawEmail.toLowerCase(Locale.ROOT);
         String phone = normalize(request.getPhone());
 
         if (email == null && phone == null) {
@@ -36,13 +42,13 @@ public class AuthService {
         }
 
         if (email != null && userRepository.existsByEmailIgnoreCase(email)) {
-            throw new IllegalArgumentException(
+            throw new DuplicateAccountException(
                     "An account with this email already exists."
             );
         }
 
         if (phone != null && userRepository.existsByPhone(phone)) {
-            throw new IllegalArgumentException(
+            throw new DuplicateAccountException(
                     "An account with this phone number already exists."
             );
         }
@@ -54,7 +60,13 @@ public class AuthService {
         user.setPhone(phone);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        return userRepository.save(user);
+        try {
+            return userRepository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            throw new DuplicateAccountException(
+                    "An account with this email or phone already exists."
+            );
+        }
     }
 
     @Transactional(readOnly = true)
@@ -62,19 +74,14 @@ public class AuthService {
 
         String identifier = normalize(request.getIdentifier());
 
-        User user = userRepository.findByEmailIgnoreCase(identifier)
-                .or(() -> userRepository.findByPhone(identifier))
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Invalid email/phone or password."
-                ));
+        User user = identifier == null
+                ? null
+                : userRepository.findByEmailIgnoreCase(identifier)
+                        .or(() -> userRepository.findByPhone(identifier))
+                        .orElse(null);
 
-        if (!passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword()
-        )) {
-            throw new IllegalArgumentException(
-                    "Invalid email/phone or password."
-            );
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new AuthenticationFailedException(INVALID_CREDENTIALS_MESSAGE);
         }
 
         return user;

@@ -1,10 +1,10 @@
-
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
 
 export default function Register() {
   const navigate = useNavigate();
+  const redirectTimerRef = useRef(null);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -18,6 +18,14 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   function handleChange(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -61,7 +69,7 @@ export default function Register() {
       await registerUser(payload);
       setSuccess("Account created successfully! Redirecting to login...");
 
-      setTimeout(() => navigate("/login"), 1200);
+      redirectTimerRef.current = setTimeout(() => navigate("/login"), 1200);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -89,8 +97,9 @@ export default function Register() {
         <form onSubmit={handleSubmit}>
           <div className="form-row">
             <div className="form-group">
-              <label>First name</label>
+              <label htmlFor="register-first-name">First name</label>
               <input
+                id="register-first-name"
                 name="firstName"
                 value={form.firstName}
                 onChange={handleChange}
@@ -100,8 +109,9 @@ export default function Register() {
             </div>
 
             <div className="form-group">
-              <label>Last name</label>
+              <label htmlFor="register-last-name">Last name</label>
               <input
+                id="register-last-name"
                 name="lastName"
                 value={form.lastName}
                 onChange={handleChange}
@@ -112,8 +122,9 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label>Email address</label>
+            <label htmlFor="register-email">Email address</label>
             <input
+              id="register-email"
               type="email"
               name="email"
               value={form.email}
@@ -123,8 +134,9 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label>Phone number</label>
+            <label htmlFor="register-phone">Phone number</label>
             <input
+              id="register-phone"
               type="tel"
               name="phone"
               value={form.phone}
@@ -136,8 +148,9 @@ export default function Register() {
           <p className="field-hint">Provide at least one: email or phone number.</p>
 
           <div className="form-group">
-            <label>Password</label>
+            <label htmlFor="register-password">Password</label>
             <input
+              id="register-password"
               type="password"
               name="password"
               value={form.password}
@@ -149,8 +162,9 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label>Confirm password</label>
+            <label htmlFor="register-confirm-password">Confirm password</label>
             <input
+              id="register-confirm-password"
               type="password"
               name="confirmPassword"
               value={form.confirmPassword}
