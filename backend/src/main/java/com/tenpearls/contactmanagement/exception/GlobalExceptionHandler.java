@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(AuthenticationFailedException.class)
-    public ResponseEntity<Map<String, String>> handleAuthenticationFailed(
+    public ResponseEntity> handleAuthenticationFailed(
             AuthenticationFailedException ex) {
 
         return ResponseEntity
@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DuplicateAccountException.class)
-    public ResponseEntity<Map<String, String>> handleDuplicateAccount(
+    public ResponseEntity> handleDuplicateAccount(
             DuplicateAccountException ex) {
 
         return ResponseEntity
@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalArgument(
+    public ResponseEntity> handleIllegalArgument(
             IllegalArgumentException ex) {
 
         return ResponseEntity
@@ -40,7 +40,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationError(
+    public ResponseEntity> handleValidationError(
             MethodArgumentNotValidException ex) {
 
         String message = ex.getBindingResult()
@@ -56,7 +56,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String, String>> handleDatabaseError(
+    public ResponseEntity> handleDatabaseError(
             DataAccessException ex) {
 
         return ResponseEntity
