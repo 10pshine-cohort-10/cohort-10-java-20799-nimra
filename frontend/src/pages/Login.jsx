@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
 
@@ -9,6 +9,16 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const isActiveRef = useRef(true);
+
+  useEffect(() => {
+    isActiveRef.current = true;
+
+    return () => {
+      isActiveRef.current = false;
+    };
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -27,15 +37,25 @@ export default function Login() {
         password,
       });
 
+      if (!isActiveRef.current) {
+        return;
+      }
+
       // PR#03: retain basic user information for the next screen.
       // JWT/session authentication will be implemented in PR#04.
       sessionStorage.setItem("currentUser", JSON.stringify(user));
 
       navigate("/welcome");
     } catch (err) {
+      if (!isActiveRef.current) {
+        return;
+      }
+
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (isActiveRef.current) {
+        setLoading(false);
+      }
     }
   }
 

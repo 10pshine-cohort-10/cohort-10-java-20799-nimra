@@ -1,14 +1,15 @@
-
 package com.tenpearls.contactmanagement.controller;
 
+import com.tenpearls.contactmanagement.dto.LoginRequest;
+import com.tenpearls.contactmanagement.dto.LoginResponse;
 import com.tenpearls.contactmanagement.dto.RegisterRequest;
 import com.tenpearls.contactmanagement.model.User;
 import com.tenpearls.contactmanagement.service.AuthService;
+import com.tenpearls.contactmanagement.service.JwtService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.tenpearls.contactmanagement.dto.LoginRequest;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,9 +19,14 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final JwtService jwtService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            JwtService jwtService
+    ) {
         this.authService = authService;
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/register")
@@ -42,20 +48,24 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-public ResponseEntity<Map<String, Object>> login(
-        @Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request) {
 
-    User user = authService.login(request);
+        User user = authService.login(request);
 
-    Map<String, Object> response = new LinkedHashMap<>();
-    response.put("message", "Login successful");
-    response.put("id", user.getId());
-    response.put("firstName", user.getFirstName());
-    response.put("lastName", user.getLastName());
-    response.put("email", user.getEmail());
-    response.put("phone", user.getPhone());
+        String token = jwtService.generateToken(user);
 
-    return ResponseEntity.ok(response);
+        LoginResponse response = new LoginResponse(
+                "Login successful",
+                token,
+                "Bearer",
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                user.getPhone()
+        );
+
+        return ResponseEntity.ok(response);
+    }
 }
-}
-

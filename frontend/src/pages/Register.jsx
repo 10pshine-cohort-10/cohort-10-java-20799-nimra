@@ -5,6 +5,7 @@ import { registerUser } from "../services/authService";
 export default function Register() {
   const navigate = useNavigate();
   const redirectTimerRef = useRef(null);
+  const isMountedRef = useRef(true);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -20,7 +21,10 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    isMountedRef.current = true;
+
     return () => {
+      isMountedRef.current = false;
       if (redirectTimerRef.current) {
         clearTimeout(redirectTimerRef.current);
       }
@@ -28,6 +32,9 @@ export default function Register() {
   }, []);
 
   function handleChange(event) {
+    if (error) {
+      setError("");
+    }
     setForm({ ...form, [event.target.name]: event.target.value });
   }
 
@@ -67,13 +74,26 @@ export default function Register() {
     try {
       setLoading(true);
       await registerUser(payload);
+
+      if (!isMountedRef.current) {
+        return;
+      }
+
       setSuccess("Account created successfully! Redirecting to login...");
 
-      redirectTimerRef.current = setTimeout(() => navigate("/login"), 1200);
+      redirectTimerRef.current = setTimeout(() => {
+        if (isMountedRef.current) {
+          navigate("/login");
+        }
+      }, 1200);
     } catch (err) {
-      setError(err.message);
+      if (isMountedRef.current) {
+        setError(err.message);
+      }
     } finally {
-      setLoading(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+      }
     }
   }
 
