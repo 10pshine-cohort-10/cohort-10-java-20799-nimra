@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private static final String INVALID_CREDENTIALS_MESSAGE = "Invalid email/phone or password.";
+    private static final int MAX_EMAIL_LENGTH = 255;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -41,6 +42,12 @@ public class AuthService {
             );
         }
 
+        if (email != null && email.length() > MAX_EMAIL_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Email address must not exceed 255 characters."
+            );
+        }
+
         if (email != null && userRepository.existsByEmailIgnoreCase(email)) {
             throw new DuplicateAccountException(
                     "An account with this email already exists."
@@ -63,16 +70,22 @@ public class AuthService {
         try {
             return userRepository.save(user);
         } catch (DataIntegrityViolationException ex) {
-            throw new DuplicateAccountException(
-                    "An account with this email or phone already exists."
-            );
+            if (isUniqueConstraintViolation(ex)) {
+                throw new DuplicateAccountException(
+                        "An account with this email or phone already exists."
+                );
+            }
+            throw ex;
         }
     }
 
     @Transactional(readOnly = true)
     public User login(LoginRequest request) {
 
-        String identifier = normalize(request.getIdentifier());
+        String rawIdentifier = normalize(request.getIdentifier());
+        String identifier = rawIdentifier == null
+                ? null
+                : rawIdentifier.toLowerCase(Locale.ROOT);
 
         User user = identifier == null
                 ? null
@@ -93,5 +106,22 @@ public class AuthService {
         }
 
         return value.trim();
+    }
+
+    private boolean isUniqueConstraintViolation(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            String message = current.getMessage();
+            if (message != null) {
+                String lowerMessage = message.toLowerCase(Locale.ROOT);
+                if (lowerMessage.contains("unique")
+                        || lowerMessage.contains("duplicate key")
+                        || lowerMessage.contains("constraintviolation")) {
+                    return true;
+                }
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 }
