@@ -2,7 +2,7 @@ package com.tenpearls.contactmanagement.controller;
 
 import com.tenpearls.contactmanagement.model.Contact;
 import com.tenpearls.contactmanagement.service.ContactService;
-
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -43,7 +43,7 @@ public class ContactController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Contact createContact(
-            @RequestBody Contact contact,
+            @Valid @RequestBody Contact contact,
             @AuthenticationPrincipal Jwt jwt) {
 
         return contactService.createContact(contact, getUserId(jwt));
@@ -52,7 +52,7 @@ public class ContactController {
     @PutMapping("/{id}")
     public Contact updateContact(
             @PathVariable Long id,
-            @RequestBody Contact contact,
+            @Valid @RequestBody Contact contact,
             @AuthenticationPrincipal Jwt jwt) {
 
         return contactService.updateContact(
