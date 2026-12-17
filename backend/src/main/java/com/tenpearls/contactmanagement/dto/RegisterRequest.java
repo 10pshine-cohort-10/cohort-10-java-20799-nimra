@@ -1,10 +1,11 @@
-
 package com.tenpearls.contactmanagement.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.nio.charset.StandardCharsets;
 
 public class RegisterRequest {
 
@@ -26,10 +27,18 @@ public class RegisterRequest {
     private String phone;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
+    @Size(min = 8, message = "Password must be at least 8 characters")
     private String password;
 
     public RegisterRequest() {
+    }
+
+    @AssertTrue(message = "Password must not exceed 72 bytes in UTF-8")
+    public boolean isPasswordWithinByteLimit() {
+        if (password == null) {
+            return true;
+        }
+        return password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 
     public String getFirstName() {
@@ -72,4 +81,3 @@ public class RegisterRequest {
         this.password = password;
     }
 }
-
