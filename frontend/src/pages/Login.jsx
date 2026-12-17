@@ -81,7 +81,12 @@ export default function Login() {
             <input
               id="login-identifier"
               value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
+              onChange={(e) => {
+                setIdentifier(e.target.value);
+                if (error) {
+                  setError("");
+                }
+              }}
               placeholder="Enter your email or phone"
               autoComplete="username"
               required
@@ -94,7 +99,12 @@ export default function Login() {
               id="login-password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) {
+                  setError("");
+                }
+              }}
               placeholder="Enter your password"
               autoComplete="current-password"
               required
