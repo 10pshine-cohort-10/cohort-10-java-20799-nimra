@@ -19,6 +19,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -40,6 +41,10 @@ export default function Register() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (loading || isRedirecting) {
+      return;
+    }
+
     setError("");
     setSuccess("");
 
@@ -79,6 +84,7 @@ export default function Register() {
         return;
       }
 
+      setIsRedirecting(true);
       setSuccess("Account created successfully! Redirecting to login...");
 
       redirectTimerRef.current = setTimeout(() => {
@@ -96,6 +102,8 @@ export default function Register() {
       }
     }
   }
+
+  const isSubmitDisabled = loading || isRedirecting;
 
   return (
     <main className="auth-page">
@@ -194,8 +202,12 @@ export default function Register() {
             />
           </div>
 
-          <button className="primary-button" disabled={loading}>
-            {loading ? "Creating account..." : "Create account"}
+          <button className="primary-button" disabled={isSubmitDisabled}>
+            {loading
+              ? "Creating account..."
+              : isRedirecting
+                ? "Redirecting..."
+                : "Create account"}
           </button>
         </form>
 
