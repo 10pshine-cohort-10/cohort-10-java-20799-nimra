@@ -45,7 +45,7 @@ export default function Login() {
       // JWT/session authentication will be implemented in PR#04.
       sessionStorage.setItem("currentUser", JSON.stringify(user));
 
-      navigate("/welcome");
+      navigate("/contacts");
     } catch (err) {
       if (!isActiveRef.current) {
         return;
